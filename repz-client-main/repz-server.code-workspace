@@ -1,0 +1,14 @@
+{
+  "folders": [
+    {
+      "path": "../repz-server",
+    },
+    {
+      "path": ".",
+    },
+    {
+      "path": "../exercises-dataset",
+    },
+  ],
+  "settings": {},
+}
