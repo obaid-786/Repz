@@ -1,4 +1,4 @@
-# Render Blueprint. Dashboard → New → Blueprint → this repo, branch `main`.
+# Render Blueprint. Dashboard → New → Blueprint → the Repz repo, branch `main`.
 # https://render.com/docs/blueprint-spec
 services:
   - type: web
@@ -7,6 +7,8 @@ services:
     plan: free
     region: singapore
     branch: main
+    rootDir: repz-server-main
+    autoDeployTrigger: checksPass
     healthCheckPath: /health
     dockerfilePath: ./Dockerfile
     dockerContext: .
