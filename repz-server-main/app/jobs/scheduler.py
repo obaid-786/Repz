@@ -3,6 +3,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from app.core.logging import get_logger
 from app.db.session import SessionLocal
 from app.jobs.aggregate_daily_stats import aggregate_recent_daily_stats
+
 logger = get_logger(__name__)
 scheduler = AsyncIOScheduler()
 
