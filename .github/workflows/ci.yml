@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: repz-server-main
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: repz
+          POSTGRES_PASSWORD: repz
+          POSTGRES_DB: repz_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U repz -d repz_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+    env:
+      ENVIRONMENT: test
+      RATE_LIMIT_ENABLED: "false"
+      DATABASE_URL: postgresql+asyncpg://repz:repz@localhost:5432/repz_test
+      REDIS_URL: redis://localhost:6379/0
+      FIREBASE_CREDENTIALS_PATH: ./missing.json
+      RUN_DB_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check app tests
+      # Existing type errors: reported, but don't fail the build. Remove once fixed.
+      - run: mypy app --ignore-missing-imports
+        continue-on-error: true
+      - run: pytest -q -o asyncio_default_test_loop_scope=session
+      - run: docker build -t repz-api:ci .
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: repz-client-main
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: repz-client-main/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build

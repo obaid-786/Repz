@@ -90,7 +90,7 @@ async def delete_exercise(db: AsyncSession, user: User, exercise: Exercise) -> N
     if not _can_mutate(user, exercise):
         raise PermissionError("Not allowed to delete this exercise")
     try:
-        db.delete(exercise)
+        await db.delete(exercise)
         await db.commit()
     except IntegrityError as exc:
         await db.rollback()

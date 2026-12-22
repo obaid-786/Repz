@@ -173,8 +173,6 @@ async def update_db_gif_urls_for_external_ids(
 
     if not external_ids:
         return 0
-    settings = get_settings()
-    base = settings.public_base_url.rstrip("/")
     updated = 0
     for external_id in external_ids:
         dest = gif_path(external_id)
